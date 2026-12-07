@@ -1,1 +1,13 @@
-
+import test from 'node:test';import assert from 'node:assert/strict';
+import {arithmeticWorksheet,numberSequenceWorksheet,printableHtml} from '../src/generator.js';
+test('addition answers are in range',()=>{const w=arithmeticWorksheet({count:50,maxNumber:10});assert.equal(w.questions.length,50);for(const q of w.questions)assert.ok(q.answer>=0&&q.answer<=10);});
+test('subtraction never produces negative answers',()=>{const w=arithmeticWorksheet({count:50,operation:'subtraction'});for(const q of w.questions)assert.ok(q.answer>=0);});
+test('deterministic output',()=>assert.deepEqual(arithmeticWorksheet({seed:5}),arithmeticWorksheet({seed:5})));
+test('sequence contains missing item',()=>assert.ok(numberSequenceWorksheet().questions.every(q=>q.text.includes('___'))));
+test('page includes printable layout',()=>{const html=printableHtml(arithmeticWorksheet(),{paper:'a4'});assert.match(html,/@page\{size:A4/);assert.match(html,/Math practice/);});
+test('rejects bad input',()=>assert.throws(()=>arithmeticWorksheet({count:1000}),RangeError));
+import {extraWorksheet,localize} from '../src/generator.js';
+test('counting matches circle count',()=>{for(const q of extraWorksheet().questions)assert.equal(q.text.split('○').length-1,q.answer)});
+test('comparison answers correct',()=>{for(const q of extraWorksheet({type:'comparison'}).questions){const [a,b]=q.text.split(' ___ ').map(Number);assert.equal(q.answer,a===b?'=':a>b?'>':'<')}});
+test('patterns alternate',()=>{for(const q of extraWorksheet({type:'patterns'}).questions)assert.equal(q.answer,q.text[0])});
+test('Ukrainian print and dashed cards',()=>{const h=printableHtml(localize(extraWorksheet({type:'cutout'}),'uk'));assert.match(h,/lang="uk"/);assert.match(h,/Картки для вирізання/);assert.match(h,/question cutout/)});

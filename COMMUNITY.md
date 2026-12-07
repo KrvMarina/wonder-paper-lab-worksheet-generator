@@ -1,0 +1,2 @@
+# Community pilot
+Invite teachers and parents to try the free demo after publication. Ask whether instructions are clear, exercises suit the intended age, and pages print correctly. Collect feedback through GitHub issues without children's personal information. Prioritize reproducible bugs and accessibility issues. Review contributions and require tests for generator changes. Do not solicit artificial stars or contributions.
